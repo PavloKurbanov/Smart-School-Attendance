@@ -54,11 +54,17 @@ public class ChildDetailsServiceImpl implements ChildDetailsService {
 
         ClassRoom classRoom = classRoomService.entityById(request.classRoomId());
 
+        List<User> parents = (request.parentIds() == null ||  request.parentIds().isEmpty()) ? List.of() : userService.findAllByIds(request.parentIds());
+
+        if(parents == null || parents.isEmpty()) {
+            throw new IllegalArgumentException("Child parents can't be null or empty");
+        }
+
         ChildDetails childDetails = new ChildDetails(
                 child,
                 school,
                 classRoom,
-                userService.findAllByIds(request.parentIds())
+                parents
         );
 
         childDetailsRepository.save(childDetails);

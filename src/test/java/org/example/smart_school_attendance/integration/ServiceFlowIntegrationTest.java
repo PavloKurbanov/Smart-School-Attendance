@@ -187,7 +187,7 @@ class ServiceFlowIntegrationTest {
     }
 
     @Test
-    @Disabled("BUG: parentIds is optional in CreateChildDetailsRequestDTO, but UserService.findAllByIds throws on null/empty list")
+    //@Disabled("BUG: parentIds is optional in CreateChildDetailsRequestDTO, but UserService.findAllByIds throws on null/empty list")
     void childWithoutParentsCanBeCreated() {
         User teacher = createUser(Role.TEACHER, "30");
         User child = createUser(Role.CHILD, "10");

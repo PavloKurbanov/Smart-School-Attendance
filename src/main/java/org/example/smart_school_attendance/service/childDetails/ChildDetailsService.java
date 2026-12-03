@@ -8,5 +8,6 @@ import java.util.List;
 
 public interface ChildDetailsService {
     ChildDetailsResponseDTO createChildDetails(CreateChildDetailsRequestDTO request);
+
     List<ChildDetails> findAllById(List<Long> ids);
 }

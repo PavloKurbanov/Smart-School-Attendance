@@ -6,6 +6,7 @@ import org.example.smart_school_attendance.dto.childDetails.request.CreateChildD
 import org.example.smart_school_attendance.entity.childDetails.ChildDetails;
 import org.example.smart_school_attendance.entity.school.School;
 import org.example.smart_school_attendance.entity.school.classRoom.ClassRoom;
+import org.example.smart_school_attendance.entity.user.Role;
 import org.example.smart_school_attendance.entity.user.User;
 import org.example.smart_school_attendance.mapper.ChildDetailsMapper;
 import org.example.smart_school_attendance.repository.ChildDetailsRepository;
@@ -17,7 +18,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -49,25 +53,46 @@ public class ChildDetailsServiceImpl implements ChildDetailsService {
                 , request.childId(), request.schoolId(), request.classRoomId());
 
         User child = userService.entityById(request.childId());
+        if (child.getRole() != Role.CHILD) {
+            throw new IllegalArgumentException(
+                    "Child details can't be created for user with id: " + request.childId() + " and role: " + child.getRole()
+            );
+        }
 
         School school = schoolService.entityById(request.schoolId());
-
         ClassRoom classRoom = classRoomService.entityById(request.classRoomId());
 
-        List<User> parents = (request.parentIds() == null ||  request.parentIds().isEmpty()) ? List.of() : userService.findAllByIds(request.parentIds());
-
-        if(parents == null || parents.isEmpty()) {
+        List<User> foundParents = userService.findAllByIds(request.parentIds());
+        if (foundParents == null || foundParents.isEmpty()) {
             throw new IllegalArgumentException("Child parents can't be null or empty");
+        }
+
+        Set<Long> foundIds = foundParents.stream().map(User::getId).collect(Collectors.toSet());
+
+        List<Long> missedIds = request.parentIds().stream().filter(id -> !foundIds.contains(id)).toList();
+
+        if (!missedIds.isEmpty()) {
+            throw new IllegalArgumentException("User not found with ids:" + missedIds);
+        }
+
+        for (User parents : foundParents) {
+            if (parents.getRole() != Role.PARENT) {
+                throw new IllegalArgumentException("Parents with id " + parents.getId() + " is not a parent");
+            }
         }
 
         ChildDetails childDetails = new ChildDetails(
                 child,
                 school,
                 classRoom,
-                parents
+                foundParents
         );
 
-        childDetailsRepository.save(childDetails);
+        ChildDetails savedChildDetails = childDetailsRepository.save(childDetails);
+        if(classRoom.getChildren() != null){
+            classRoom.getChildren().add(savedChildDetails);
+        }
+
         return childDetailsMapper.toChildDetailsResponseDTO(childDetails);
     }
 

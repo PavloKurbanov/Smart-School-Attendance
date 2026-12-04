@@ -10,6 +10,7 @@ import org.example.smart_school_attendance.entity.user.User;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+
 @Entity
 @Data
 @Table(name = "class_room")
@@ -21,7 +22,7 @@ public class ClassRoom {
     private String name;
 
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "classRoom")
-    private List<ChildDetails> children = new ArrayList<>();
+    private List<ChildDetails> children;
 
     @OneToOne
     @JoinColumn(name = "teacher_id")
@@ -52,7 +53,8 @@ public class ClassRoom {
         this.capacity = capacity;
     }
 
-    public ClassRoom() {}
+    public ClassRoom() {
+    }
 
     @PrePersist
     public void prePersist() {

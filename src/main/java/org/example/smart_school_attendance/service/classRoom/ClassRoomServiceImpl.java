@@ -101,6 +101,10 @@ public class ClassRoomServiceImpl implements ClassRoomService {
             classRoom.getChildren().add(child);
         }
 
+        if (classRoom.getChildren().size() == classRoom.getCapacity()) {
+            throw new IllegalArgumentException("Class room capacity can't be greater than " + request.capacity());
+        }
+
         ClassRoom savedClassRoom = classRoomRepository.save(classRoom);
         return classRoomMapper.classRoomDetailsResponseDTO(savedClassRoom);
     }
@@ -124,6 +128,5 @@ public class ClassRoomServiceImpl implements ClassRoomService {
         return classRoomRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Class room with id: " + id + " not found"));
     }
-
 
 }
